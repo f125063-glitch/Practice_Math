@@ -327,16 +327,25 @@ body {
 
 .manual-actions {
   display: flex;
+  align-items: center;
   gap: 12px;
   flex-wrap: wrap;
 }
 
 .btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  -webkit-appearance: none;
+  appearance: none;
+  touch-action: manipulation;
   padding: 10px 22px;
   background: linear-gradient(135deg, #ff922b, #f76707);
   color: white;
   border: none;
   border-radius: 12px;
+  font-family: inherit;
   font-size: 1rem;
   font-weight: 700;
   cursor: pointer;
@@ -914,6 +923,11 @@ body {
   transform: none !important;
   box-shadow: none !important;
   opacity: 0.6;
+}
+
+/* Hide problem & answer UI while awaiting manual input */
+.practice-area.awaiting-manual-problem .problem-display-card {
+  display: none !important;
 }
 
 /* Problem Display Card */

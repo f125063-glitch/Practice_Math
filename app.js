@@ -36,6 +36,8 @@ class MathApp {
 
     // DOM Elements
     this.workspace = document.getElementById('mainWorkspace');
+    this.practiceArea = document.getElementById('practiceArea');
+    this.problemDisplayCard = document.getElementById('problemDisplayCard') || document.querySelector('.problem-display-card');
     this.horizontalProblemEl = document.getElementById('horizontalProblem');
     this.userAnswerInput = document.getElementById('userAnswerInput');
     this.btnSubmit = document.getElementById('btnSubmitAnswer');
@@ -126,13 +128,7 @@ class MathApp {
 
     // Manual input events
     this.btnApplyManual.addEventListener('click', () => this.applyManualInput());
-    if (this.btnSwitchManualInput) {
-      this.btnSwitchManualInput.addEventListener('mousedown', (e) => {
-        // 防止按鈕點擊搶走焦點而清除輸入框選取
-        e.preventDefault();
-      });
-      this.btnSwitchManualInput.addEventListener('click', () => this.switchManualInputField());
-    }
+    this.ensureSwitchManualInputButton();
     this.btnQuickTenExample.addEventListener('click', () => this.applyQuickTenExample());
 
     // Practice interactions
@@ -256,9 +252,45 @@ class MathApp {
     }
   }
 
+  ensureSwitchManualInputButton() {
+    const actionsRow = this.manualPanel ? this.manualPanel.querySelector('.manual-actions') : null;
+    if (!this.btnSwitchManualInput) {
+      this.btnSwitchManualInput = document.getElementById('btnSwitchManualInput');
+    }
+    if (!this.btnSwitchManualInput && actionsRow) {
+      const btn = document.createElement('button');
+      btn.id = 'btnSwitchManualInput';
+      btn.type = 'button';
+      btn.className = 'btn-primary';
+      btn.textContent = '切換輸入框 🔄';
+      if (this.btnApplyManual && this.btnApplyManual.parentNode === actionsRow) {
+        actionsRow.insertBefore(btn, this.btnApplyManual.nextSibling);
+      } else {
+        actionsRow.appendChild(btn);
+      }
+      this.btnSwitchManualInput = btn;
+    }
+    if (this.btnSwitchManualInput) {
+      this.btnSwitchManualInput.style.display = 'inline-flex';
+      this.btnSwitchManualInput.style.visibility = 'visible';
+      if (!this.btnSwitchManualInput.dataset.boundSwitch) {
+        this.btnSwitchManualInput.dataset.boundSwitch = '1';
+        this.btnSwitchManualInput.addEventListener('mousedown', (e) => {
+          // 防止按鈕點擊搶走焦點而清除輸入框選取
+          e.preventDefault();
+        });
+        this.btnSwitchManualInput.addEventListener('click', () => this.switchManualInputField());
+      }
+    }
+  }
+
   updateModeUI() {
     if (this.config.mode === 'manual') {
+      if (this.isRecognizing) {
+        this.stopVoiceRecognition();
+      }
       this.manualPanel.style.display = 'flex';
+      this.ensureSwitchManualInputButton();
       this.renderManualInputFields();
       const firstInput = document.getElementById('manualNum_0');
       if (firstInput) {
@@ -277,8 +309,11 @@ class MathApp {
       if (window.flashAnimator) {
         window.flashAnimator.pause();
       }
+      // 需求: 算式與答案輸入框及其語音答題&確認送出按鈕要隱藏，直到按下"確認出題"或切換成"自動產生"
+      this.setAwaitingManualProblem(true);
     } else {
       this.manualPanel.style.display = 'none';
+      this.setAwaitingManualProblem(false);
       this.activeInput = this.userAnswerInput;
       this.userAnswerInput.focus();
       // 需求 3.2: 切換回"自動產生"，"換下一題"按鈕恢復可用
@@ -294,6 +329,21 @@ class MathApp {
       }
     }
     this.updateKeyboardVisibility();
+  }
+
+  setAwaitingManualProblem(awaiting) {
+    if (this.practiceArea) {
+      this.practiceArea.classList.toggle('awaiting-manual-problem', !!awaiting);
+    }
+    if (this.problemDisplayCard) {
+      this.problemDisplayCard.style.display = awaiting ? 'none' : 'flex';
+    }
+    if (awaiting && this.columnMathBody && this.columnMathBody.style.display !== 'none') {
+      this.columnMathBody.style.display = 'none';
+      if (this.toggleArrow) {
+        this.toggleArrow.textContent = '▼';
+      }
+    }
   }
 
   updateKeyboardVisibility() {
@@ -402,16 +452,24 @@ class MathApp {
         } catch (e) {}
       }
 
-      // 雙重保險延遲確認選取狀態
+      // iPad Safari 相容：僅在尚未選取時補設選取範圍，避免重複 focus() 清掉選取
       setTimeout(() => {
-        nextInput.focus();
-        if (nextInput.value && nextInput.value.length > 0) {
-          nextInput.select();
-          try {
-            nextInput.setSelectionRange(0, nextInput.value.length);
-          } catch (e) {}
+        if (document.activeElement !== nextInput) {
+          nextInput.focus();
         }
-      }, 10);
+        if (nextInput.value && nextInput.value.length > 0) {
+          const hasRange = (typeof nextInput.selectionStart === 'number' &&
+                            typeof nextInput.selectionEnd === 'number' &&
+                            nextInput.selectionStart === 0 &&
+                            nextInput.selectionEnd === nextInput.value.length);
+          if (!hasRange) {
+            nextInput.select();
+            try {
+              nextInput.setSelectionRange(0, nextInput.value.length);
+            } catch (e) {}
+          }
+        }
+      }, 20);
     }
   }
 
@@ -634,6 +692,8 @@ class MathApp {
   setupProblemWithNumbers(numbers, operation) {
     // 題目變更時重置答題記錄狀態，允許新題目計入新的1筆練習紀錄
     this._currentProblemRecorded = false;
+    // 確定出題或自動產生題目後，顯示算式與答題區
+    this.setAwaitingManualProblem(false);
 
     let correctAnswer = numbers[0];
     for (let i = 1; i < numbers.length; i++) {

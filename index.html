@@ -3,9 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
   <meta http-equiv="Permissions-Policy" content="microphone=*">
   <title>歡樂數學加減乘法大冒險 (幼稚園大班 ~ 國小六年級)</title>
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=20261207">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -85,9 +88,9 @@
       <!-- Dynamic manual input inputs rendered here -->
     </div>
     <div class="manual-actions">
-      <button id="btnApplyManual" class="btn-primary">確定出題 🚀</button>
+      <button id="btnApplyManual" type="button" class="btn-primary">確定出題 🚀</button>
       <button id="btnSwitchManualInput" type="button" class="btn-primary">切換輸入框 🔄</button>
-      <button id="btnQuickTenExample" class="btn-secondary" title="快速填入 10 以內數字體驗動畫" style="display: none;">⚡ 體驗 10 以內教學動畫範例</button>
+      <button id="btnQuickTenExample" type="button" class="btn-secondary" title="快速填入 10 以內數字體驗動畫" style="display: none;">⚡ 體驗 10 以內教學動畫範例</button>
     </div>
   </section>
 
@@ -163,7 +166,7 @@
       </div>
 
       <!-- Problem Presentation Box -->
-      <div class="problem-display-card">
+      <div class="problem-display-card" id="problemDisplayCard">
         <div class="horizontal-problem" id="horizontalProblem">
           <!-- e.g. 72 - 18 = -->
         </div>
@@ -249,7 +252,7 @@
     </div>
   </footer>
 
-  <script src="animation.js"></script>
-  <script src="app.js"></script>
+  <script src="animation.js?v=20261207"></script>
+  <script src="app.js?v=20261207"></script>
 </body>
 </html>
