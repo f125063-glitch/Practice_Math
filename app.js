@@ -855,23 +855,45 @@ class MathApp {
 
       this.columnMathBody.innerHTML = tableHtml + note;
     } else {
-      // Step by step left-to-right breakdown for 3 or 4 numbers
+      // 3 個或 4 個數字：顯示直式算式（未作答時顯示問號，答對後顯示結果與逐步直式解析）
+      const resultCell = showResult
+        ? `<span style="color: #2b8a3e;">${correctAnswer}</span>`
+        : `<span style="color: #e8590c;">？</span>`;
+
+      let tableHtml = `<table class="vertical-calc-table">`;
+      numbers.forEach((num, idx) => {
+        const isLast = (idx === numbers.length - 1);
+        const opCell = idx === 0 ? '' : opSymbol;
+        const numCellClass = isLast ? ' class="border-bottom-line"' : '';
+        tableHtml += `<tr><td class="op-cell">${opCell}</td><td${numCellClass}>${num}</td></tr>`;
+      });
+      tableHtml += `<tr><td class="op-cell"></td><td>${resultCell}</td></tr>`;
+      tableHtml += `</table>`;
+
       if (!showResult) {
-        this.columnMathBody.innerHTML = `<div style="font-size: 1rem; color: #868e96; text-align: center; padding: 8px;">💭 請先在上方輸入答案，送出後將顯示多項式逐步解析！</div>`;
+        const note = `<p style="margin-top: 10px; font-size: 0.88rem; color: #868e96; text-align: center;">💭 請先動動腦輸入答案，送出後會揭曉直式逐步運算解析！</p>`;
+        this.columnMathBody.innerHTML = tableHtml + note;
         return;
       }
 
-      let stepsHtml = `<div style="font-size: 1.1rem; line-height: 1.8; color: #343a40;">`;
-      stepsHtml += `<strong>循序運算步驟：</strong><br>`;
+      let stepsHtml = `<div class="vertical-steps-wrapper">`;
+      stepsHtml += `<div class="vertical-steps-title">循序直式步驟解析：</div>`;
+      stepsHtml += `<div class="vertical-steps-grid">`;
       let currentVal = numbers[0];
       for (let i = 1; i < numbers.length; i++) {
         const nextVal = numbers[i];
         const nextResult = operation === 'add' ? (currentVal + nextVal) : (currentVal - nextVal);
-        stepsHtml += `第 ${i} 步：${currentVal} ${opSymbol} ${nextVal} ＝ <strong>${nextResult}</strong><br>`;
+        stepsHtml += `<div class="vertical-step-card">`;
+        stepsHtml += `<span class="vertical-step-label">第 ${i} 步</span>`;
+        stepsHtml += `<table class="vertical-calc-table vertical-calc-step-table">`;
+        stepsHtml += `<tr><td class="op-cell"></td><td>${currentVal}</td></tr>`;
+        stepsHtml += `<tr><td class="op-cell">${opSymbol}</td><td class="border-bottom-line">${nextVal}</td></tr>`;
+        stepsHtml += `<tr><td class="op-cell"></td><td><span style="color: #2b8a3e;">${nextResult}</span></td></tr>`;
+        stepsHtml += `</table></div>`;
         currentVal = nextResult;
       }
-      stepsHtml += `最終結果 ＝ <strong style="color: #2b8a3e; font-size: 1.3rem;">${currentVal}</strong></div>`;
-      this.columnMathBody.innerHTML = stepsHtml;
+      stepsHtml += `</div></div>`;
+      this.columnMathBody.innerHTML = tableHtml + stepsHtml;
     }
   }
 
