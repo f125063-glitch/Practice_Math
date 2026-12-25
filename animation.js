@@ -900,6 +900,10 @@ class FlashMathAnimator {
 
       const group = document.createElement('div');
       group.className = 'anim-group';
+      if (num1 > 0) {
+        group.classList.add('anim-grid', 'cols-5');
+        group.style.setProperty('--cols', String(Math.min(num1, 5)));
+      }
 
       const remainCount = num1 - num2;
       for (let i = 1; i <= num1; i++) {
@@ -949,6 +953,10 @@ class FlashMathAnimator {
 
       const group = document.createElement('div');
       group.className = 'anim-group';
+      if (result > 0) {
+        group.classList.add('anim-grid', 'cols-5');
+        group.style.setProperty('--cols', String(Math.min(result, 5)));
+      }
       for (let i = 1; i <= result; i++) {
         const item = document.createElement('div');
         item.className = 'anim-item highlight-count';
@@ -1121,9 +1129,21 @@ class FlashMathAnimator {
       return group;
     }
 
+    // 第三步：每一列/排最多 10 個
+    group.classList.add('anim-grid', 'cols-10');
+    group.style.setProperty('--cols', String(Math.min(count, 10)));
+    let sizeClass = '';
+    if (count > 50) {
+      group.classList.add('density-mini');
+      sizeClass = ' mini';
+    } else if (count > 20) {
+      group.classList.add('density-compact');
+      sizeClass = ' compact';
+    }
+
     for (let i = 0; i < count; i++) {
       const item = document.createElement('div');
-      item.className = 'anim-item highlight-count uncounted-step3-item';
+      item.className = `anim-item highlight-count uncounted-step3-item${sizeClass}`;
       item.textContent = icon;
 
       const badge = document.createElement('span');
@@ -1147,7 +1167,7 @@ class FlashMathAnimator {
     this.executeCurrentStep();
   }
 
-  createItemGroup(count, icon, startIdx = 1, extraClass = '') {
+  createItemGroup(count, icon, startIdx = 1, extraClass = '', maxPerRow = 5) {
     const group = document.createElement('div');
     group.className = 'anim-group';
 
@@ -1160,6 +1180,10 @@ class FlashMathAnimator {
       group.appendChild(zeroEl);
       return group;
     }
+
+    // 第一、二步（及預設群組）：每一列/排最多 5 個
+    group.classList.add('anim-grid', `cols-${maxPerRow}`);
+    group.style.setProperty('--cols', String(Math.min(count, maxPerRow)));
 
     for (let i = 0; i < count; i++) {
       const item = document.createElement('div');
